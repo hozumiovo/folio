@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-server/
+release/
+test-results/
+playwright-report/
+.env*
+public/pdfjs/
+test-results-*/
+*.sqlite*
+ai-credentials.json
