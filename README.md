@@ -1,8 +1,12 @@
 # Folio
 
+Folio 是一款本地 Windows 论文工作台，支持 PDF 阅读与批注、分章节撰写、稿件审阅和文献订阅。
+
+[下载 Windows x64 桌面版](https://github.com/hozumiovo/folio/releases/latest)
+
 ## Windows 上使用
 
-1. 将 Windows ZIP 完整解压到本机文件夹。
+1. 在发布页的 **Assets** 中下载文件名以 `windows-x64.zip` 结尾的桌面版压缩包，完整解压到本机文件夹。
 2. 双击 `Folio.exe`。Folio 会在独立窗口中打开。再次双击会切回已打开的窗口。关闭窗口会退出应用。
 3. 从旧版升级时，先关闭旧版的启动窗口。Folio 会读取原来的本地工作区和在线 AI 配置。浏览器里选过的主题可在 Folio 的「数据与设置 → 外观」重新选择。
 
