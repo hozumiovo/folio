@@ -51,7 +51,7 @@ async function buildDesktop(payload) {
   for (const name of ['Folio.cs', 'app.manifest', 'folio.ico']) cpSync(join('desktop', name), join(payload, name));
   writeFileSync(join(payload, 'AssemblyInfo.cs'), `using System.Reflection;
 [assembly: AssemblyTitle("Folio")]
-[assembly: AssemblyDescription("本地论文工作台")]
+[assembly: AssemblyDescription("Folio research workspace")]
 [assembly: AssemblyProduct("Folio")]
 [assembly: AssemblyVersion("${appVersion}.0")]
 [assembly: AssemblyFileVersion("${appVersion}.0")]
@@ -90,7 +90,7 @@ try {
   tar(['-xf', 'runtime.zip'], staging);
   mkdirSync(join(payload, 'runtime'), { recursive: true });
   for (const filename of ['node.exe', 'LICENSE']) cpSync(join(staging, nodeArchive.slice(0, -4), filename), join(payload, 'runtime', filename));
-  for (const name of ['dist', 'dist-server', 'README.md']) cpSync(name, join(payload, name), { recursive: true });
+  for (const name of ['dist', 'dist-server', 'README.md', 'README.zh-CN.md']) cpSync(name, join(payload, name), { recursive: true });
   await buildDesktop(payload);
   const notices = ['hono', '@hono/node-server', 'react', 'react-dom', 'react-router-dom', 'react-router', 'pdfjs-dist', 'zod', 'entities', 'fast-xml-parser', 'fflate', 'lucide-react'];
   const licenses = notices.flatMap(name => {

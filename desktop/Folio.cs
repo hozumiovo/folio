@@ -37,7 +37,7 @@ static class Folio
         int port;
         if (!int.TryParse(Environment.GetEnvironmentVariable("PAPER_PORT") ?? "4317", out port) || port < 1 || port > 65535)
         {
-            MessageBox.Show("本地端口设置无效。", Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show("Invalid local port.\n本地端口设置无效。", Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -59,7 +59,7 @@ static class Folio
             {
                 if (IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(listener => listener.Port == port))
                 {
-                    MessageBox.Show("本地端口正在使用。若旧版论文工作台正在运行，请关闭旧版启动窗口，再双击打开 Folio。",
+                    MessageBox.Show("The local port is in use. Close the previous instance and reopen Folio.\n本地端口正在使用。若旧版论文工作台正在运行，请关闭旧版启动窗口，再双击打开 Folio。",
                         Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -76,6 +76,7 @@ sealed class WorkspaceWindow : Form
     readonly string origin;
     readonly int port;
     Process server;
+    bool chinese;
     bool desktopReady;
     bool closing;
     bool mayClose;
@@ -93,7 +94,7 @@ sealed class WorkspaceWindow : Form
         var screen = Screen.PrimaryScreen.WorkingArea.Size;
         Size = new Size(Math.Min(screen.Width, 1280), Math.Min(screen.Height, 850));
         BackColor = Color.FromArgb(246, 247, 243);
-        Controls.Add(new Label { Text = "正在打开 Folio…", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
+        Controls.Add(new Label { Text = "Folio", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
             ForeColor = Color.FromArgb(23, 43, 59), Font = new Font("Microsoft YaHei UI", 13) });
         Controls.Add(view);
         Shown += OpenWorkspace;
@@ -129,8 +130,8 @@ sealed class WorkspaceWindow : Form
         {
             if (IsDisposed) return;
             var message = error is WebView2RuntimeNotFoundException
-                ? "需要安装 Microsoft Edge WebView2 Runtime。安装后请重新打开 Folio。"
-                : "无法打开 Folio。" + Environment.NewLine + error.Message;
+                ? "Install Microsoft Edge WebView2 Runtime and reopen Folio.\n需要安装 Microsoft Edge WebView2 Runtime。安装后请重新打开 Folio。"
+                : "Unable to open Folio.\n无法打开 Folio。" + Environment.NewLine + error.Message;
             MessageBox.Show(this, message, Folio.Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
             mayClose = true;
             Close();
@@ -164,7 +165,7 @@ sealed class WorkspaceWindow : Form
         server.BeginOutputReadLine();
         server.BeginErrorReadLine();
         if (await Task.WhenAny(ready.Task, Task.Delay(12000)) != ready.Task || !await ready.Task)
-            throw new InvalidOperationException("本地服务启动失败。请检查安装目录、数据目录及端口是否可用。");
+            throw new InvalidOperationException("Unable to start the local service. Check the installation, data folder and port.\n本地服务启动失败。请检查安装目录、数据目录及端口是否可用。");
     }
 
     bool IsWorkspace(string address)
@@ -182,7 +183,7 @@ sealed class WorkspaceWindow : Form
         try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); }
         catch (System.ComponentModel.Win32Exception)
         {
-            MessageBox.Show(this, "无法打开系统浏览器。", Folio.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, chinese ? "无法打开系统浏览器。" : "Could not open your web browser.", Folio.Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 
@@ -191,6 +192,8 @@ sealed class WorkspaceWindow : Form
         if (!IsWorkspace(args.Source)) return;
         switch (args.TryGetWebMessageAsString())
         {
+            case "language:zh-CN": chinese = true; break;
+            case "language:en": chinese = false; break;
             case "desktop-ready": desktopReady = true; break;
             case "close-ready": if (saveResult != null) saveResult.TrySetResult(true); break;
             case "close-blocked": if (saveResult != null) saveResult.TrySetResult(false); break;
@@ -214,7 +217,8 @@ sealed class WorkspaceWindow : Form
         finally { closing = false; saveResult = null; }
 
         if (mayClose) Close();
-        else MessageBox.Show(this, "Folio 还没有确认保存。请检查稿件的保存状态后重试关闭。",
+        else MessageBox.Show(this, chinese ? "Folio 还没有确认保存。请检查稿件的保存状态后重试关闭。"
+            : "Folio could not confirm your changes were saved. Check your draft before closing.",
             Folio.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 

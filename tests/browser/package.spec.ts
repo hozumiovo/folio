@@ -65,6 +65,11 @@ test('Windows desktop executable opens a single native window and restores saved
   try {
     expect(spawnSync(runtime, ['--version'], { encoding: 'utf8', windowsHide: true }).stdout).toMatch(/^v24\./);
     const page = await openWindow();
+    await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Settings', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Language' }).selectOption('zh-CN');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+    await page.getByRole('link', { name: '首页', exact: true }).click();
     const secondLaunch = launch();
     expect((await once(secondLaunch, 'exit'))[0]).toBe(0);
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -100,6 +105,7 @@ test('Windows desktop executable opens a single native window and restores saved
     browser = undefined;
     child = launch();
     const reopened = await openWindow();
+    await expect(reopened.locator('html')).toHaveAttribute('lang', 'zh-CN');
     await reopened.getByRole('link', { name: '继续撰写' }).click();
     await expect(reopened.getByRole('textbox', { name: '正文', exact: true })).toHaveValue('重开后仍应看到的草稿');
     await reopened.getByRole('link', { name: '阅读', exact: true }).click();

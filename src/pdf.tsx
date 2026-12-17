@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getDocument, GlobalWorkerOptions, TextLayer, type PDFDocumentProxy } from 'pdfjs-dist';
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import 'pdfjs-dist/web/pdf_viewer.css';
+import { useLanguage } from './language';
 
 GlobalWorkerOptions.workerSrc = worker;
 
@@ -37,6 +38,7 @@ export function PdfPage({ pdf, pageNumber, scale = 1, onSize, children }: {
   onSize?: (size: { width: number; height: number }) => void;
   children?: React.ReactNode;
 }) {
+  const { isEnglish, translate } = useLanguage();
   const canvas = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState('');
@@ -82,11 +84,11 @@ export function PdfPage({ pdf, pageNumber, scale = 1, onSize, children }: {
   }, [pdf, pageNumber, scale]);
 
   return (
-    <div className="pdf-page" aria-label={`原文第 ${pageNumber} 页`}>
+    <div className="pdf-page" aria-label={isEnglish ? `Original page ${pageNumber}` : `原文第 ${pageNumber} 页`}>
       <canvas ref={canvas} />
       {children}
       <div className="textLayer" ref={layer} />
-      {status && <p className="pdf-page-status" role="status">{status}</p>}
+      {status && <p className="pdf-page-status" role="status">{translate(status)}</p>}
     </div>
   );
 }

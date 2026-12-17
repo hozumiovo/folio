@@ -5,10 +5,12 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { Annotation, Paper, ReadingPosition } from '../shared/papers';
 import { dimensions, type AiSettings, type Guide } from '../shared/ai';
 import { request, save } from './api';
+import { pageProgress } from '../shared/progress';
 import { requestGuide } from './guide';
 import { extractPages, openPdf } from './pdf';
 import { ContinuousDocument, OriginalPage } from './document-view';
 import { AiSetupLink } from './ai-tools';
+import { useLanguage } from './language';
 
 async function importPaper(file: File, id?: string) {
   const task = openPdf(new Uint8Array(await file.arrayBuffer()));
@@ -32,6 +34,7 @@ export function Reading() {
 }
 
 function Library() {
+  const { t, isEnglish, translate } = useLanguage();
   const [papers, setPapers] = useState<Paper[]>();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -65,57 +68,58 @@ function Library() {
     }} /><span className="button primary"><Upload size={16} aria-hidden="true" />{label}</span></label>;
   }
   return <>
-    <h1>阅读</h1>
-    {message && <div role="alert">{message} {!papers && <button onClick={load}>重试</button>}</div>}
-    {busy && <p role="status">正在导入 PDF</p>}
+    <h1>{t('阅读')}</h1>
+    {message && <div role="alert">{translate(message)} {!papers && <button onClick={load}>{t('重试')}</button>}</div>}
+    {busy && <p role="status">{t('正在导入 PDF')}</p>}
     <div className="module-grid">
       <div className="stack module-stack">
         <section className="surface module-feature reading-feature">
           <span className="item-icon paper"><BookOpen size={22} aria-hidden="true" /></span>
-          <div className="stack"><h2>导入本地文献</h2></div>
-          {picker('选择 PDF')}
+          <div className="stack"><h2>{t('导入本地文献')}</h2></div>
+          {picker(t('选择 PDF'))}
         </section>
         <section className="surface stack module-panel">
-          <div className="between"><h2>文献库</h2>{selected && <button onClick={() => setParams({})}>返回全部文献</button>}</div>
-          {!selected && <div className="segmented" role="group" aria-label="筛选文献">
+          <div className="between"><h2>{t('文献库')}</h2>{selected && <button onClick={() => setParams({})}>{t('返回全部文献')}</button>}</div>
+          {!selected && <div className="segmented" role="group" aria-label={t('筛选文献')}>
             {(['全部', '已导入', '待精读'] as const).map((label, index) =>
               <button key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>
-                {label}{papers && <span className="filter-count">{[papers.length, imported.length, pending.length][index]}</span>}
+                {t(label)}{papers && <span className="filter-count">{[papers.length, imported.length, pending.length][index]}</span>}
               </button>)}
           </div>}
-          {!papers && !message && <p role="status">正在读取文献库</p>}
+          {!papers && !message && <p role="status">{t('正在读取文献库')}</p>}
           {visible?.length === 0 && <div className="module-empty">
-            <p>{selected ? '找不到这篇文献。' : filter === '待精读' ? '暂无标记为待精读的文献。' : '这里会显示已导入或收藏的文献。'}</p>
-            {!selected && <Link to="/frontier">从每日前沿找文献</Link>}
+            <p>{t(selected ? '找不到这篇文献。' : filter === '待精读' ? '暂无标记为待精读的文献。' : '这里会显示已导入或收藏的文献。')}</p>
+            {!selected && <Link to="/frontier">{t('从每日前沿找文献')}</Link>}
           </div>}
           {visible?.map(paper => <article className="list-row between" key={paper.id}>
             <div className="stack">
-              <h3>{paper.title}</h3><p className="muted">{paper.pages ? `第 ${paper.position.page} 页 / ${paper.pages}` : '待阅读'}{paper.pending && ' · 待精读'}</p>
-              {paper.abstract && <details><summary>查看摘要</summary><p>{paper.abstract}</p></details>}
+              <h3>{paper.title}</h3><p className="muted">{paper.pages ? pageProgress(paper.position.page, paper.pages, isEnglish) : t('待阅读')}{paper.pending && ` · ${t('待精读')}`}</p>
+              {paper.abstract && <details><summary>{t('查看摘要')}</summary><p>{paper.abstract}</p></details>}
             </div>
             <div className="actions">
               {paper.pages ? <>
-                <Link className="button" to={`/reading/${paper.id}?mode=rough`}>粗读</Link>
-                <Link className="button" to={`/reading/${paper.id}?mode=close`}>精读</Link>
-              </> : picker('补充 PDF', paper.id)}
-              {paper.url && <a href={paper.url} target="_blank" rel="noreferrer">打开原文</a>}
+                <Link className="button" to={`/reading/${paper.id}?mode=rough`}>{t('粗读')}</Link>
+                <Link className="button" to={`/reading/${paper.id}?mode=close`}>{t('精读')}</Link>
+              </> : picker(t('补充 PDF'), paper.id)}
+              {paper.url && <a href={paper.url} target="_blank" rel="noreferrer">{t('打开原文')}</a>}
             </div>
           </article>)}
         </section>
       </div>
-      <aside className="surface stack module-panel" aria-label="阅读方式">
-        <h2>阅读方式</h2>
+      <aside className="surface stack module-panel" aria-label={t('阅读方式')}>
+        <h2>{t('阅读方式')}</h2>
         <div className="workflow-row"><span className="item-icon paper"><ScanText size={18} aria-hidden="true" /></span>
-          <h3>粗读</h3></div>
+          <h3>{t('粗读')}</h3></div>
         <div className="workflow-row"><span className="item-icon draft"><Highlighter size={18} aria-hidden="true" /></span>
-          <h3>精读</h3></div>
-        {imported[0] && <Link className="button" to={`/reading/${imported[0].id}`}>打开最近导入的 PDF</Link>}
+          <h3>{t('精读')}</h3></div>
+        {imported[0] && <Link className="button" to={`/reading/${imported[0].id}`}>{t('打开最近导入的 PDF')}</Link>}
       </aside>
     </div>
   </>;
 }
 
 function Reader({ id }: { id: string }) {
+  const { t, isEnglish, translate } = useLanguage();
   const [params, setParams] = useSearchParams();
   const [record, setRecord] = useState<{ paper: Paper; annotations: Annotation[] }>();
   const [pdf, setPdf] = useState<PDFDocumentProxy>();
@@ -209,10 +213,10 @@ function Reader({ id }: { id: string }) {
       setAiConfigured(settings.configured);
       if (!settings.configured) throw new Error('请先配置在线 AI，再返回这里生成导读。');
       setGuideProgress('正在提取原文文字…');
-      const pages = await extractPages(pdf, number => setGuideProgress(`正在提取原文第 ${number} 页 / ${pdf.numPages}`), signal);
+      const pages = await extractPages(pdf, number => setGuideProgress(isEnglish ? `Extracting text from page ${number} of ${pdf.numPages}` : `正在提取原文第 ${number} 页 / ${pdf.numPages}`), signal);
       signal.throwIfAborted();
       setGuideProgress('已提交，正在连接在线 AI…');
-      const result = await requestGuide(id, pages, signal, setGuideProgress);
+      const result = await requestGuide(id, pages, signal, setGuideProgress, isEnglish);
       signal.throwIfAborted();
       setGuide(result);
       setGuideStatus('导读已生成');
@@ -274,73 +278,73 @@ function Reader({ id }: { id: string }) {
     } catch { setError('标记保存失败，请重试。'); }
   }
 
-  if (!paper || !pdf) return <><h1>阅读</h1>{error ? <p role="alert">{error}</p> : <p role="status">正在读取论文</p>}<Link to="/reading">返回文献库</Link></>;
+  if (!paper || !pdf) return <><h1>{t('阅读')}</h1>{error ? <p role="alert">{translate(error)}</p> : <p role="status">{t('正在读取论文')}</p>}<Link to="/reading">{t('返回文献库')}</Link></>;
   const annotations = record.annotations.filter(item => item.page === page);
-  const documentPane = <section className="surface stack" aria-label="论文原文">
-    <div className="between"><h2>原文</h2><div className="actions">
-      <select aria-label="阅读方式" value={layout} onChange={event => move(page, mode, event.target.value === 'scroll' ? 'scroll' : 'paged')}>
-        <option value="paged">左右翻页</option><option value="scroll">上下滚动</option>
+  const documentPane = <section className="surface stack" aria-label={t('论文原文')}>
+    <div className="between"><h2>{t('原文')}</h2><div className="actions">
+      <select aria-label={t('阅读方式')} value={layout} onChange={event => move(page, mode, event.target.value === 'scroll' ? 'scroll' : 'paged')}>
+        <option value="paged">{t('左右翻页')}</option><option value="scroll">{t('上下滚动')}</option>
       </select>
-      {layout === 'paged' && <button className="page-arrow" aria-label="上一页" title="上一页" disabled={page === 1} onClick={() => move(page - 1)}>←</button>}
-      <span>第 {page} 页 / {pdf.numPages}</span>
-      {layout === 'paged' && <button className="page-arrow" aria-label="下一页" title="下一页" disabled={page >= pdf.numPages} onClick={() => move(page + 1)}>→</button>}
-      <label>跳到第 <input className="page-number" key={page} type="number" min={1} max={pdf.numPages} defaultValue={page} onKeyDown={event => {
+      {layout === 'paged' && <button className="page-arrow" aria-label={t('上一页')} title={t('上一页')} disabled={page === 1} onClick={() => move(page - 1)}>←</button>}
+      <span>{pageProgress(page, pdf.numPages, isEnglish)}</span>
+      {layout === 'paged' && <button className="page-arrow" aria-label={t('下一页')} title={t('下一页')} disabled={page >= pdf.numPages} onClick={() => move(page + 1)}>→</button>}
+      <label>{isEnglish ? 'Go to page' : '跳到第'} <input className="page-number" key={page} type="number" min={1} max={pdf.numPages} defaultValue={page} onKeyDown={event => {
         if (event.key === 'Enter' && event.currentTarget.validity.valid && event.currentTarget.valueAsNumber > 0) move(event.currentTarget.valueAsNumber);
-      }} /> 页</label>
-      <select aria-label="缩放" value={zoom} onChange={event => setZoom(Number(event.target.value))}>
+      }} />{!isEnglish && ' 页'}</label>
+      <select aria-label={t('缩放')} value={zoom} onChange={event => setZoom(Number(event.target.value))}>
         <option value={.85}>85%</option><option value={1}>100%</option><option value={1.25}>125%</option><option value={1.5}>150%</option>
       </select>
     </div></div>
-    {evidence?.page === page && <p className="manuscript" role="status">第 {page} 页原文引用<br /><mark>{evidence.quote}</mark></p>}
+    {evidence?.page === page && <p className="manuscript" role="status">{isEnglish ? `Source passage · Page ${page}` : `第 ${page} 页原文引用`}<br /><mark>{evidence.quote}</mark></p>}
     <div ref={reader}>{layout === 'scroll'
       ? <ContinuousDocument pdf={pdf} page={page} zoom={zoom} annotations={record.annotations} jump={jump} onPage={next => move(next, mode, layout, false)} />
       : <div className="original-viewport"><OriginalPage pdf={pdf} page={page} zoom={zoom} annotations={record.annotations} /></div>}
     </div>
   </section>;
-  const notes = <section aria-label="精读笔记" className="surface stack">
-    <h2>精读笔记</h2>
-    <button disabled={busy} onMouseDown={event => event.preventDefault()} onClick={() => void addAnnotation(true)}>高亮选中文字</button>
-    <label className="field">本页笔记<textarea rows={4} value={note} onChange={event => setNote(event.target.value)} /></label>
-    <div className="actions"><button className="primary" disabled={busy} onClick={() => void addAnnotation(false)}>保存笔记</button><span role="status">{status}</span></div>
+  const notes = <section aria-label={t('精读笔记')} className="surface stack">
+    <h2>{t('精读笔记')}</h2>
+    <button disabled={busy} onMouseDown={event => event.preventDefault()} onClick={() => void addAnnotation(true)}>{t('高亮选中文字')}</button>
+    <label className="field">{t('本页笔记')}<textarea rows={4} value={note} onChange={event => setNote(event.target.value)} /></label>
+    <div className="actions"><button className="primary" disabled={busy} onClick={() => void addAnnotation(false)}>{t('保存笔记')}</button><span role="status">{translate(status)}</span></div>
     {annotations.map(item => <div className="list-row between" key={item.id}>
       <p>{item.note || item.quote}</p><button className="danger" onClick={() => {
         void request(`/papers/${id}/annotations/${item.id}`, { method: 'DELETE' }).then(() => setRecord(current => current && {
           ...current, annotations: current.annotations.filter(entry => entry.id !== item.id),
         })).catch(() => setError('批注删除失败，请重试。'));
-      }}>删除批注</button>
+      }}>{t('删除批注')}</button>
     </div>)}
   </section>;
   return <>
-    <div className="between"><h1>阅读</h1><Link className="button" to="/reading">返回文献库</Link></div>
+    <div className="between"><h1>{t('阅读')}</h1><Link className="button" to="/reading">{t('返回文献库')}</Link></div>
     <div className="stack"><h2>{paper.title}</h2>
-      <div className="between"><div className="segmented" role="group" aria-label="精读或粗读">
-        <button aria-pressed={mode === 'rough'} onClick={() => move(page, 'rough')}>粗读</button>
-        <button aria-pressed={mode === 'close'} onClick={() => move(page, 'close')}>精读</button>
-      </div><button aria-pressed={paper.pending} onClick={() => void pending()}>{paper.pending ? '已标记待精读' : '标记为待精读'}</button></div>
+      <div className="between"><div className="segmented" role="group" aria-label={t('精读或粗读')}>
+        <button aria-pressed={mode === 'rough'} onClick={() => move(page, 'rough')}>{t('粗读')}</button>
+        <button aria-pressed={mode === 'close'} onClick={() => move(page, 'close')}>{t('精读')}</button>
+      </div><button aria-pressed={paper.pending} onClick={() => void pending()}>{t(paper.pending ? '已标记待精读' : '标记为待精读')}</button></div>
     </div>
-    {error && <p role="alert">{error}</p>}
-    {positionError && <div role="alert">{positionError} <button onClick={() => persistPosition({ mode, page, dimension })}>重试</button></div>}
+    {error && <p role="alert">{translate(error)}</p>}
+    {positionError && <div role="alert">{translate(positionError)} <button onClick={() => persistPosition({ mode, page, dimension })}>{t('重试')}</button></div>}
     <div className={`reader-grid ${mode}`}>
-      {mode === 'rough' ? <><section className="surface stack"><div className="between"><h2>粗读导读</h2>
-        {paper.hasText && !confirmGuide && <button disabled={!!guideProgress} onClick={() => { setGuideError(''); setGuideStatus(''); setConfirmGuide(true); }}>{guide ? '重新生成导读' : '生成导读'}</button>}
+      {mode === 'rough' ? <><section className="surface stack"><div className="between"><h2>{t('粗读导读')}</h2>
+        {paper.hasText && !confirmGuide && <button disabled={!!guideProgress} onClick={() => { setGuideError(''); setGuideStatus(''); setConfirmGuide(true); }}>{t(guide ? '重新生成导读' : '生成导读')}</button>}
       </div>
-        {!paper.hasText && <p>该页没有可提取文字。此 PDF 可以继续精读。</p>}
-        {confirmGuide && <div className="stack"><p>将提交当前 PDF 共 {paper.pages} 页中的可提取文字给已配置的在线 AI。</p>
-          <div className="actions"><button className="primary" onClick={() => void generateGuide()}>提交并生成</button><button onClick={() => setConfirmGuide(false)}>取消</button></div>
+        {!paper.hasText && <p>{t('该页没有可提取文字。此 PDF 可以继续精读。')}</p>}
+        {confirmGuide && <div className="stack"><p>{isEnglish ? `Extractable text from all ${paper.pages} pages of this PDF will be sent to your AI provider.` : `将提交当前 PDF 共 ${paper.pages} 页中的可提取文字给已配置的在线 AI。`}</p>
+          <div className="actions"><button className="primary" onClick={() => void generateGuide()}>{t('提交并生成')}</button><button onClick={() => setConfirmGuide(false)}>{t('取消')}</button></div>
         </div>}
-        {guideProgress && <div className="between"><p role="status">{guideProgress}</p><button onClick={() => guideJob.current?.abort()}>取消生成</button></div>}
-        {guideStatus && <p role="status">{guideStatus}</p>}
-        {guideError && <p role="alert">{guideError}</p>}
+        {guideProgress && <div className="between"><p role="status">{translate(guideProgress)}</p><button onClick={() => guideJob.current?.abort()}>{t('取消生成')}</button></div>}
+        {guideStatus && <p role="status">{translate(guideStatus)}</p>}
+        {guideError && <p role="alert">{translate(guideError)}</p>}
         {(confirmGuide || guideError) && aiConfigured !== true && <AiSetupLink />}
         {guide && <>
-          <div className="segmented" role="group" aria-label="粗读维度">{dimensions.map(value => <button key={value} aria-pressed={value === activeDimension} onClick={() => {
+          <div className="segmented" role="group" aria-label={t('粗读维度')}>{dimensions.map(value => <button key={value} aria-pressed={value === activeDimension} onClick={() => {
             const next = new URLSearchParams(params);
             next.set('dimension', value);
             setParams(next, { replace: true });
-          }}>{value}</button>)}</div>
+          }}>{t(value)}</button>)}</div>
           {guide[activeDimension].map((item, index) => <div className="list-row stack" key={index}>
             <p>{item.detail}</p>
-            {item.page && item.quote ? <div><button onClick={() => { setEvidence({ page: item.page!, quote: item.quote! }); move(item.page!); }}>核对原文 · 第 {item.page} 页</button></div> : <p className="muted">请自行核对原文</p>}
+            {item.page && item.quote ? <div><button onClick={() => { setEvidence({ page: item.page!, quote: item.quote! }); move(item.page!); }}>{isEnglish ? `Check source · Page ${item.page}` : `核对原文 · 第 ${item.page} 页`}</button></div> : <p className="muted">{t('请自行核对原文')}</p>}
           </div>)}
         </>}
       </section>{documentPane}</> : <>{documentPane}{notes}</>}

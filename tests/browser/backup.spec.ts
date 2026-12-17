@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './chinese';
 import { strFromU8, unzipSync, zipSync } from 'fflate';
 import { samplePdf } from '../fixtures/pdf';
 import { createTestDirectory, startTestServer } from './server';

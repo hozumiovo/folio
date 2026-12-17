@@ -6,6 +6,8 @@ Folio 是一款本地 Windows 论文工作台，支持 PDF 阅读与批注、分
 
 [下载 Windows x64 桌面版](https://github.com/hozumiovo/folio/releases/latest)
 
+首次启动默认显示英文。在 **Settings → Language** 中选择 **简体中文** 即可切换。切回英文时，在 **数据与设置 → 界面语言** 中选择 **English**。桌面版与各浏览器分别记住语言偏好。切换不改变已有论文、笔记、草稿及自定义模板。
+
 ## Windows 上使用
 
 1. 在发布页的 **Assets** 中下载文件名以 `windows-x64.zip` 结尾的桌面版压缩包，完整解压到本机文件夹。

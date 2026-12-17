@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ListTree, Plus, SquarePen } from 'lucide-react';
-import { draftTemplate, type Draft, type Review } from '../shared/drafts';
+import { sectionProgress } from '../shared/progress';
+import { draftTemplate, englishDraftTemplate, type Draft, type Review } from '../shared/drafts';
 import { request, save } from './api';
 import { WritingTools } from './ai-tools';
 import { PresetPanel, usePresets } from './presets';
+import { useLanguage } from './language';
 
 export function Writing() {
   const { id } = useParams();
@@ -12,6 +14,7 @@ export function Writing() {
 }
 
 function DraftList() {
+  const { t, isEnglish, translate } = useLanguage();
   const [drafts, setDrafts] = useState<Draft[]>();
   const [params, setParams] = useSearchParams();
   const [creating, setCreating] = useState(params.has('new'));
@@ -19,6 +22,7 @@ function DraftList() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const outlines = usePresets('outline');
+  const standardOutline = isEnglish ? englishDraftTemplate : draftTemplate;
   const navigate = useNavigate();
   useEffect(() => {
     void request<Draft[]>('/drafts').then(setDrafts).catch(error => setError(error.message));
@@ -34,41 +38,42 @@ function DraftList() {
     finally { setBusy(false); }
   }
   return <>
-    <h1>撰写</h1>
-    {error && <p role="alert">{error}</p>}
+    <h1>{t('撰写')}</h1>
+    {error && <p role="alert">{translate(error)}</p>}
     <div className="module-grid">
       <div className="stack module-stack">
         <section className="surface module-feature writing-feature">
           <span className="item-icon draft"><SquarePen size={22} aria-hidden="true" /></span>
-          <div className="stack"><h2>开始撰写</h2></div>
-          <button className="primary" aria-expanded={creating} aria-controls="create-draft" onClick={() => setCreating(true)}><Plus size={16} aria-hidden="true" />新建草稿</button>
+          <div className="stack"><h2>{t('开始撰写')}</h2></div>
+          <button className="primary" aria-expanded={creating} aria-controls="create-draft" onClick={() => setCreating(true)}><Plus size={16} aria-hidden="true" />{t('新建草稿')}</button>
         </section>
         <form id="create-draft" hidden={!creating} className="surface stack module-panel" onSubmit={event => { event.preventDefault(); void create(); }}>
-          <label className="field">稿件标题<input required maxLength={300} value={title} onChange={event => setTitle(event.target.value)} /></label>
-          <p className="muted">论文框架 · {outlines.selected?.name ?? '标准框架'}</p>
-          <div className="actions"><button className="primary" disabled={busy}>创建草稿</button><button type="button" disabled={busy} onClick={() => {
+          <label className="field">{t('稿件标题')}<input required maxLength={300} value={title} onChange={event => setTitle(event.target.value)} /></label>
+          <p className="muted">{t('论文框架')} · {outlines.selected?.name ?? t('标准框架')}</p>
+          <div className="actions"><button className="primary" disabled={busy}>{t('创建草稿')}</button><button type="button" disabled={busy} onClick={() => {
             setCreating(false);
             if (params.has('new')) setParams({}, { replace: true });
-          }}>取消</button></div>
+          }}>{t('取消')}</button></div>
         </form>
-        <section className="surface stack module-panel"><h2>草稿</h2>
-          {!drafts && !error && <p role="status">正在读取草稿</p>}
-          {drafts?.length === 0 && <div className="module-empty"><p>创建第一份草稿后，这里会显示章节填写进度。</p></div>}
+        <section className="surface stack module-panel"><h2>{t('草稿')}</h2>
+          {!drafts && !error && <p role="status">{t('正在读取草稿')}</p>}
+          {drafts?.length === 0 && <div className="module-empty"><p>{t('创建第一份草稿后，这里会显示章节填写进度。')}</p></div>}
           {drafts?.map(draft => <article className="between list-row" key={draft.id}>
-            <div><h3>{draft.title}</h3><p className="muted">{draft.sections.filter(section => section.text.trim()).length} / {draft.sections.length} 节已填写</p></div>
-            <Link className="button" to={`/writing/${draft.id}`}>打开草稿</Link>
+            <div><h3>{draft.title}</h3><p className="muted">{sectionProgress(draft.sections.filter(section => section.text.trim()).length, draft.sections.length, isEnglish)}</p></div>
+            <Link className="button" to={`/writing/${draft.id}`}>{isEnglish ? 'Open draft' : '打开草稿'}</Link>
           </article>)}
         </section>
       </div>
-      <PresetPanel kind="outline" title="论文框架" presets={outlines} defaults={draftTemplate}
+      <PresetPanel kind="outline" title={t('论文框架')} presets={outlines} defaults={standardOutline}
         icon={<span className="item-icon draft"><ListTree size={19} aria-hidden="true" /></span>}>
-        <ol className="outline-preview">{(outlines.selected?.items ?? draftTemplate).map((section, index) => <li key={index}>{section}</li>)}</ol>
+        <ol className="outline-preview">{(outlines.selected?.items ?? standardOutline).map((section, index) => <li key={index}>{section}</li>)}</ol>
       </PresetPanel>
     </div>
   </>;
 }
 
 function Editor({ id }: { id: string }) {
+  const { t, translate } = useLanguage();
   const [draft, setDraft] = useState<Draft>();
   const [status, setStatus] = useState('正在打开草稿');
   const [error, setError] = useState('');
@@ -188,41 +193,41 @@ function Editor({ id }: { id: string }) {
     finally { setBusy(false); }
   }
 
-  if (!draft || !active) return <><h1>撰写</h1>{error ? <p role="alert">{error}</p> : <p role="status">{status}</p>}<Link to="/writing">返回草稿</Link></>;
+  if (!draft || !active) return <><h1>{t('撰写')}</h1>{error ? <p role="alert">{translate(error)}</p> : <p role="status">{translate(status)}</p>}<Link to="/writing">{t('返回草稿')}</Link></>;
   const index = draft.sections.indexOf(active);
   return <>
-    <div className="between"><div className="stack"><h1>撰写</h1><p>{draft.title}</p></div><div className="actions">
+    <div className="between"><div className="stack"><h1>{t('撰写')}</h1><p>{draft.title}</p></div><div className="actions">
       <a className="button" href={`/api/drafts/${id}/export`} onClick={event => {
         event.preventDefault();
         void flush().then(ok => { if (ok) window.location.assign(`/api/drafts/${id}/export`); });
-      }}>导出 Markdown</a>
-      <button className="primary" disabled={busy} onClick={() => void send()}>送去修改 →</button>
+      }}>{t('导出 Markdown')}</a>
+      <button className="primary" disabled={busy} onClick={() => void send()}>{t('送去修改 →')}</button>
     </div></div>
-    {error && <div role="alert">{error} <button onClick={() => void flush()}>重试保存</button></div>}
+    {error && <div role="alert">{translate(error)} <button onClick={() => void flush()}>{t('重试保存')}</button></div>}
     <div className="writing-grid">
-      <nav className="stack outline" aria-label="章节框架">
-        <h2>章节框架</h2>
-        {draft.sections.map(section => <button aria-pressed={section.id === active.id} key={section.id} onClick={() => edit(current => ({ ...current, activeId: section.id }))}>{section.title || '未命名章节'}</button>)}
-        <button aria-pressed={editingOutline} onClick={() => setEditingOutline(value => !value)}>{editingOutline ? '完成调整' : '调整框架'}</button>
+      <nav className="stack outline" aria-label={t('章节框架')}>
+        <h2>{t('章节框架')}</h2>
+        {draft.sections.map(section => <button aria-pressed={section.id === active.id} key={section.id} onClick={() => edit(current => ({ ...current, activeId: section.id }))}>{section.title || t('未命名章节')}</button>)}
+        <button aria-pressed={editingOutline} onClick={() => setEditingOutline(value => !value)}>{t(editingOutline ? '完成调整' : '调整框架')}</button>
       </nav>
-      <section className="surface stack" aria-label="正文编辑器">
-        <div className="between"><h2>{active.title || '未命名章节'}</h2><span role="status" className="muted">{status}</span></div>
+      <section className="surface stack" aria-label={t('正文编辑器')}>
+        <div className="between"><h2>{active.title || t('未命名章节')}</h2><span role="status" className="muted">{translate(status)}</span></div>
         {editingOutline && <>
-          <label className="field">标题<input maxLength={100} value={active.title} onChange={event => changeActive({ title: event.target.value })} /></label>
+          <label className="field">{t('标题')}<input maxLength={100} value={active.title} onChange={event => changeActive({ title: event.target.value })} /></label>
           <div className="actions">
-            <button disabled={index === 0} onClick={() => move(-1)}>上移</button>
-            <button disabled={index === draft.sections.length - 1} onClick={() => move(1)}>下移</button>
+            <button disabled={index === 0} onClick={() => move(-1)}>{t('上移')}</button>
+            <button disabled={index === draft.sections.length - 1} onClick={() => move(1)}>{t('下移')}</button>
             <button onClick={() => edit(current => {
-              const added = { id: crypto.randomUUID(), title: '新章节', text: '' };
+              const added = { id: crypto.randomUUID(), title: t('新章节'), text: '' };
               return { ...current, activeId: added.id, sections: [...current.sections, added] };
-            })}>添加章节</button>
+            })}>{t('添加章节')}</button>
           </div>
         </>}
-        <label className="field">正文<textarea ref={editor} rows={16} maxLength={300000} value={active.text} onChange={event => changeActive({ text: event.target.value })} /></label>
+        <label className="field">{t('正文')}<textarea ref={editor} rows={16} maxLength={300000} value={active.text} onChange={event => changeActive({ text: event.target.value })} /></label>
         <div><button onMouseDown={event => event.preventDefault()} onClick={() => {
           const field = editor.current;
           if (field) setSelection({ id: active.id, text: field.value.slice(field.selectionStart, field.selectionEnd).trim() });
-        }}>引用选中文字</button></div>
+        }}>{t('引用选中文字')}</button></div>
       </section>
       <WritingTools key={active.id} selected={selection.id === active.id ? selection.text : ''} />
     </div>

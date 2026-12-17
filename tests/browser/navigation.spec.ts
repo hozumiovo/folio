@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './chinese';
 import { createTestDirectory, startTestServer } from './server';
 
 test('fresh workspace exposes all six pages and shows the current date alone', async ({ page }) => {

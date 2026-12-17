@@ -3,7 +3,9 @@ export class ApiError extends Error {
 }
 
 export async function requestResponse(path: string, options?: RequestInit): Promise<Response> {
-  const response = await fetch(`/api${path}`, options);
+  const headers = new Headers(options?.headers);
+  headers.set('X-Folio-Language', document.documentElement.lang);
+  const response = await fetch(`/api${path}`, { ...options, headers });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     throw new ApiError(body?.error ?? '无法连接工作区，请重试。', response.status);

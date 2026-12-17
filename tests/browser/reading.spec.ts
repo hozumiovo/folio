@@ -2,7 +2,7 @@ import { writeFileSync, unlinkSync } from 'node:fs';
 import { createServer, type ServerResponse } from 'node:http';
 import { once } from 'node:events';
 import { join } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './chinese';
 import { samplePdf } from '../fixtures/pdf';
 import { aiResponse } from '../fixtures/providers';
 import { dimensions } from '../../shared/ai';

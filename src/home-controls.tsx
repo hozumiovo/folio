@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownToLine, ChevronDown, Pause, Play, SlidersHorizontal, SquarePen } from 'lucide-react';
+import { useLanguage } from './language';
 
 const closeDelay = 180;
 
 export function QuickActions() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const menu = useRef<HTMLDivElement>(null);
@@ -65,13 +67,13 @@ export function QuickActions() {
         setOpen(true);
         requestAnimationFrame(() => firstLink.current?.focus());
       }}>
-      快捷操作 <ChevronDown size={17} aria-hidden="true" />
+      {t('快捷操作')} <ChevronDown size={17} aria-hidden="true" />
     </button>
     <div className="quick-menu-popover" data-open={open}>
       <div id={menuId} className="quick-menu-panel" inert={!open}>
-        <Link ref={firstLink} to="/reading" onClick={close}><ArrowDownToLine size={17} aria-hidden="true" />导入 PDF</Link>
-        <Link to="/writing?new=1" onClick={close}><SquarePen size={17} aria-hidden="true" />新建草稿</Link>
-        <Link to="/settings?tab=subscriptions" onClick={close}><SlidersHorizontal size={17} aria-hidden="true" />设置订阅</Link>
+        <Link ref={firstLink} to="/reading" onClick={close}><ArrowDownToLine size={17} aria-hidden="true" />{t('导入 PDF')}</Link>
+        <Link to="/writing?new=1" onClick={close}><SquarePen size={17} aria-hidden="true" />{t('新建草稿')}</Link>
+        <Link to="/settings?tab=subscriptions" onClick={close}><SlidersHorizontal size={17} aria-hidden="true" />{t('设置订阅')}</Link>
       </div>
     </div>
   </div>;
@@ -85,8 +87,9 @@ export function HeroPanel({ label, children }: { label: string; children: ReactN
 }
 
 function HeroArtwork() {
+  const { t } = useLanguage();
   const [paused, setPaused] = useState(false);
-  const action = paused ? '继续动画' : '暂停动画';
+  const action = t(paused ? '继续动画' : '暂停动画');
 
   return <>
     <div className="hero-art" data-paused={paused} aria-hidden="true">

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './chinese';
 import { openWorkspace } from '../../server/db';
 import { records } from '../../server/records';
 import type { Paper } from '../../shared/papers';

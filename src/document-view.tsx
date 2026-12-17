@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { Annotation } from '../shared/papers';
 import { PdfPage } from './pdf';
+import { useLanguage } from './language';
 
 type Size = { width: number; height: number };
 type ViewProps = {
@@ -18,6 +19,7 @@ export function OriginalPage({ pdf, page, zoom, annotations, onSize }: ViewProps
 export function ContinuousDocument({ pdf, page, zoom, annotations, jump, onPage }: ViewProps & {
   jump: { page: number } | undefined; onPage: (page: number) => void;
 }) {
+  const { t } = useLanguage();
   const viewport = useRef<HTMLDivElement>(null);
   const activePage = useRef(page);
   const [nearby, setNearby] = useState<Set<number>>(() => new Set([page]));
@@ -89,7 +91,7 @@ export function ContinuousDocument({ pdf, page, zoom, annotations, jump, onPage 
   }
 
   const lastHeight = ((sizes[pdf.numPages] ?? baseSize)?.height ?? 842) * zoom;
-  return <div ref={viewport} className="original-viewport continuous-pages" aria-label="上下滚动原文" tabIndex={0} onScroll={updatePage}
+  return <div ref={viewport} className="original-viewport continuous-pages" aria-label={t('上下滚动原文')} tabIndex={0} onScroll={updatePage}
     style={{ paddingBottom: `max(8px, calc(min(72vh, 850px) - ${lastHeight}px + 8px))` }}>
     {baseSize && Array.from({ length: pdf.numPages }, (_, index) => {
       const number = index + 1;

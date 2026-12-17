@@ -3,6 +3,7 @@ import type { Preset } from './presets';
 
 export const draftSource = z.enum(['written', 'pasted']);
 export const draftTemplate = ['摘要', '引言', '研究方法', '实验结果', '讨论与结论'] as const;
+export const englishDraftTemplate = ['Abstract', 'Introduction', 'Methods', 'Results', 'Discussion and conclusions'] as const;
 export const categories = ['结构格式', '语言表达', '论证逻辑', '其它细节'] as const;
 const previousCategories = { 结构: '结构格式', 论证: '论证逻辑', 术语一致性: '其它细节' } as const;
 const category = z.enum([...categories, '结构', '论证', '术语一致性']);

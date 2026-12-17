@@ -10,12 +10,14 @@ import { createTestDirectory, startTestServer } from './browser/server';
 test('AI validates evidence, constrains submitted scope, preserves cached results and handles timeouts', async () => {
   const directory = createTestDirectory();
   const calls: Array<{ input: unknown; auth?: string }> = [];
+  const instructions: string[] = [];
   let result: unknown = aiResponse('OK');
   let stalled: 'headers' | 'body' | undefined;
   const provider = createServer(async (req, res) => {
     const buffers = [];
     for await (const part of req) buffers.push(part);
     const request = JSON.parse(Buffer.concat(buffers).toString('utf8'));
+    instructions.push(request.messages[0].content);
     calls.push({ auth: req.headers.authorization, input: JSON.parse(request.messages[1].content) });
     if (stalled === 'headers') return;
     res.setHeader('Content-Type', 'application/json');
@@ -55,6 +57,13 @@ test('AI validates evidence, constrains submitted scope, preserves cached result
     expect(guide.论文大框架).toEqual([{ detail: '正确引用', page: 2, quote: 'Page 2 evidence' }]);
     expect(guide.逻辑链).toEqual([{ detail: '错误引用' }]);
     expect(guide.核心结论).toEqual([{ detail: '越界引用' }]);
+    expect(instructions.at(-1)).toContain('detail 用中文');
+    const englishRequest = (path: string, value: unknown) => fetch(base + path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Folio-Language': 'en' }, body: JSON.stringify(value),
+    });
+    expect((await englishRequest('/ai/guide', { paperId: paper.id, pages })).ok).toBe(true);
+    expect(instructions.at(-1)).toContain('detail 用英文');
+    expect(calls.at(-1)?.input).toEqual(pages);
     result = invalidAiResponse;
     expect((await send('/ai/guide', { paperId: paper.id, pages })).status).toBe(502);
     expect(await (await fetch(base + '/ai/guide/' + paper.id)).json()).toEqual(guide);
@@ -70,6 +79,10 @@ test('AI validates evidence, constrains submitted scope, preserves cached result
     const reviewed: Review = await (await send('/ai/review', { reviewId: review.id, sectionIds: [saved.sections[0].id], revision: saved.revision })).json();
     expect(reviewed.suggestions[0].start).toBe(0);
     expect(reviewed.suggestions[1].replacement).toBeUndefined();
+    expect(calls.at(-1)?.input).toEqual([saved.sections[0]]);
+    expect(instructions.at(-1)).toContain('用中文解释问题');
+    expect((await englishRequest('/ai/review', { reviewId: review.id, sectionIds: [saved.sections[0].id], revision: saved.revision })).ok).toBe(true);
+    expect(instructions.at(-1)).toContain('用英文解释问题');
     expect(calls.at(-1)?.input).toEqual([saved.sections[0]]);
     const plan = await (await send('/presets/review', { name: '措辞审阅', items: ['核对术语定义'] })).json();
     const planned: Review = await (await send('/reviews', { draftId: saved.id, presetId: plan.id })).json();

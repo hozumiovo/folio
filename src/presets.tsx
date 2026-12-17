@@ -1,11 +1,12 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { presetInput, type Preset, type PresetKind } from '../shared/presets';
 import { request, save } from './api';
+import { useLanguage } from './language';
 
 const labels = {
   outline: { default: '标准框架', name: '框架名称', items: '章节名称（每行一节）', save: '保存框架' },
   review: { default: '标准审阅', name: '方案名称', items: '审阅要求（每行一项）', save: '保存方案' },
-};
+} as const;
 
 export function usePresets(kind: PresetKind) {
   const path = `/presets/${kind}`;
@@ -44,6 +45,7 @@ type Presets = ReturnType<typeof usePresets>;
 export function PresetPanel({ kind, title, icon, presets, defaults, children }: {
   kind: PresetKind; title: string; icon: ReactNode; presets: Presets; defaults: readonly string[]; children: ReactNode;
 }) {
+  const { t, isEnglish, translate } = useLanguage();
   const heading = useId();
   const [editor, setEditor] = useState<{ name: string; lines: string; previous?: Preset }>();
   const [error, setError] = useState('');
@@ -69,35 +71,35 @@ export function PresetPanel({ kind, title, icon, presets, defaults, children }: 
   }
   return <aside className="surface stack module-panel" aria-labelledby={heading}>
     <div className="panel-heading">{icon}<h2 id={heading}>{title}</h2></div>
-    <label className="field"><span className="sr-only">选择{title}</span>
+    <label className="field"><span className="sr-only">{isEnglish ? (kind === 'outline' ? 'Choose an outline' : 'Choose review criteria') : `选择${title}`}</span>
       <select value={selected?.id ?? ''} disabled={!!editor || presets.loading} onChange={event => {
         setStatus('');
         setSelectedId(event.target.value);
       }}>
-        <option value="">{text.default}</option>
+        <option value="">{t(text.default)}</option>
         {presets.items.map(preset => <option key={preset.id} value={preset.id}>{preset.name}</option>)}
       </select>
     </label>
-    {presets.loadError && <div className="actions" role="alert">{presets.loadError}<button onClick={() => presets.load()}>重试</button></div>}
+    {presets.loadError && <div className="actions" role="alert">{translate(presets.loadError)}<button onClick={() => presets.load()}>{t('重试')}</button></div>}
     {editor ? <form className="stack preset-editor" onSubmit={event => { event.preventDefault(); void submit(); }}>
-      <label className="field">{text.name}
+      <label className="field">{t(text.name)}
         <input required autoFocus maxLength={80} disabled={busy} value={editor.name}
           onChange={event => setEditor({ ...editor, name: event.target.value })} />
       </label>
-      <label className="field">{text.items}
+      <label className="field">{t(text.items)}
         <textarea required rows={6} disabled={busy} value={editor.lines} onChange={event => setEditor({ ...editor, lines: event.target.value })} />
       </label>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{translate(error)}</p>}
       <div className="actions">
-        <button className="primary" disabled={busy}>{text.save}</button>
-        <button type="button" disabled={busy} onClick={() => setEditor(undefined)}>取消</button>
+        <button className="primary" disabled={busy}>{t(text.save)}</button>
+        <button type="button" disabled={busy} onClick={() => setEditor(undefined)}>{t('取消')}</button>
       </div>
     </form> : <>
       {children}
       <div className="actions">
-        <button type="button" disabled={presets.loading} onClick={() => edit()}>自定义</button>
-        {selected && <button type="button" onClick={() => edit(selected)}>编辑</button>}
-        {status && <span role="status" className="muted">{status}</span>}
+        <button type="button" disabled={presets.loading} onClick={() => edit()}>{t('自定义')}</button>
+        {selected && <button type="button" onClick={() => edit(selected)}>{t('编辑')}</button>}
+        {status && <span role="status" className="muted">{translate(status)}</span>}
       </div>
     </>}
   </aside>;

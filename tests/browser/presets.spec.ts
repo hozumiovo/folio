@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './chinese';
 import { createTestDirectory, startTestServer } from './server';
 
 test('creates and edits named outlines, then uses the saved chapter order after a service restart', async ({ page }) => {

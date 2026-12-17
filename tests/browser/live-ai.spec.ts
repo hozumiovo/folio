@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './chinese';
 import { setTimeout as delay } from 'node:timers/promises';
 import { samplePdf } from '../fixtures/pdf';
 import { createTestDirectory, startTestServer } from './server';

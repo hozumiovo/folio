@@ -202,6 +202,30 @@ textarea { width: 100%; resize: vertical; }
 .surface { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--surface); min-width: 0; }
 .between, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .between { justify-content: space-between; }
+.language-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.language-picker select {
+  border: 1px solid var(--control-rim);
+  border-radius: 20px;
+  padding: 6px 12px;
+  background-color: var(--surface);
+  box-shadow: var(--control-light), var(--control-depth);
+  color: var(--ink);
+  cursor: pointer;
+}
+html:lang(en) .quick-menu-popover { width: min(226px, calc(100vw - 34px)); }
+html:lang(en) { font-family: Inter, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; }
+@media (min-width: 1081px) {
+  html:lang(en) .writing-grid { grid-template-columns: 178px minmax(0, 1fr) minmax(240px, .58fr); }
+}
+@media (min-width: 761px) and (max-width: 910px) {
+  html:lang(en) .workspace-bar nav a { gap: 4px; padding-inline: 7px; font-size: .92rem; }
+}
 .original-viewport { position: relative; max-height: min(72vh, 850px); min-height: 140px; overflow: auto; overscroll-behavior: contain; background: var(--canvas); }
 .continuous-pages { display: grid; justify-items: safe center; gap: 12px; padding-block: 8px; overflow-anchor: none; }
 .document-slot { background: white; margin-inline: auto; }

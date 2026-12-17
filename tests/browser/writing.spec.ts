@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './chinese';
 import { openWorkspace } from '../../server/db';
 import { newReview } from '../../server/drafts';
 import { records } from '../../server/records';

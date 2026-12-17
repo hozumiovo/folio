@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { draftInput, draftSource, draftTemplate, quotePosition, type Draft, type Proposal, type Review, type Suggestion } from '../shared/drafts';
+import { draftInput, draftSource, draftTemplate, englishDraftTemplate, quotePosition, type Draft, type Proposal, type Review, type Suggestion } from '../shared/drafts';
 import { presetRecordKind, type Preset } from '../shared/presets';
 import type { Store } from './records';
 
@@ -31,7 +31,8 @@ export function draftsApi(store: Store) {
     const { title, source, text, presetId } = parsed.data;
     const preset = presetId && source === 'written' ? store.get<Preset>(presetRecordKind.outline, presetId) : undefined;
     if (presetId && !preset) return c.json({ error: '找不到所选论文框架，请重新选择。' }, 404);
-    const outline = source === 'pasted' ? ['正文'] : preset?.items ?? draftTemplate;
+    const english = c.req.header('X-Folio-Language') === 'en';
+    const outline = source === 'pasted' ? [english ? 'Body' : '正文'] : preset?.items ?? (english ? englishDraftTemplate : draftTemplate);
     const sections = outline.map(name => ({ id: randomUUID(), title: name, text: text ?? '' }));
     const draft = { id: randomUUID(), title, source, sections, activeId: sections[0].id, revision: 0 };
     store.put('draft', draft.id, draft);

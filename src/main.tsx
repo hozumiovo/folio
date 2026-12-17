@@ -8,6 +8,7 @@ import { Review } from './review';
 import { Settings } from './settings';
 import { Frontier } from './frontier';
 import { initializeTheme } from './theme';
+import { LanguageProvider, useLanguage } from './language';
 import './style.css';
 import './home.css';
 import './workbench.css';
@@ -29,6 +30,7 @@ function Page({ title, children }: { title: string; children: React.ReactNode })
 }
 
 function WorkspaceNavigation() {
+  const { t } = useLanguage();
   const [compact, setCompact] = useState(() => window.scrollY > 16);
   useEffect(() => {
     const onScroll = () => setCompact(window.scrollY > 16);
@@ -39,9 +41,9 @@ function WorkspaceNavigation() {
   return <header className="workspace-header">
     <div className="workspace-bar" data-compact={compact}>
       <Link className="brand" to="/" aria-label="Folio"><img className="brand-mark" src="/folio.svg" alt="" /><span>Folio</span></Link>
-      <nav aria-label="主导航">{menu.map(([path, title, Icon]) => (
-        <NavLink key={path} to={path} end={path === '/'} aria-label={title} title={title}>
-          <Icon size={17} strokeWidth={1.8} aria-hidden="true" /><span>{title}</span>
+      <nav aria-label={t('主导航')}>{menu.map(([path, title, Icon]) => (
+        <NavLink key={path} to={path} end={path === '/'} aria-label={t(title)} title={t(title)}>
+          <Icon size={17} strokeWidth={1.8} aria-hidden="true" /><span>{t(title)}</span>
         </NavLink>
       ))}</nav>
     </div>
@@ -49,10 +51,11 @@ function WorkspaceNavigation() {
 }
 
 function App() {
+  const { t } = useLanguage();
   const { pathname } = useLocation();
   return <div className={pathname === '/' ? 'app-shell home-view' : 'app-shell'}>
     <WorkspaceNavigation />
-    <main className="main-workspace"><Suspense fallback={<p role="status">正在加载</p>}>
+    <main className="main-workspace"><Suspense fallback={<p role="status">{t('正在加载')}</p>}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/reading/:id?" element={<Reading />} />
@@ -60,7 +63,7 @@ function App() {
         <Route path="/review/:id?" element={<Review />} />
         <Route path="/frontier" element={<Frontier />} />
         <Route path="/settings" element={<Settings />} />
-        <Route path="*" element={<Page title="页面未找到"><Link to="/">返回首页</Link></Page>} />
+        <Route path="*" element={<Page title={t('页面未找到')}><Link to="/">{t('返回首页')}</Link></Page>} />
       </Routes>
     </Suspense></main>
   </div>;
@@ -79,4 +82,4 @@ if (desktop && desktopWindow.folioDesktop) {
   });
   desktop.postMessage('desktop-ready');
 }
-createRoot(document.getElementById('root')!).render(<BrowserRouter><App /></BrowserRouter>);
+createRoot(document.getElementById('root')!).render(<LanguageProvider><BrowserRouter><App /></BrowserRouter></LanguageProvider>);

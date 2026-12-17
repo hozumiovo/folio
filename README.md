@@ -10,4 +10,6 @@ Report bugs or request features in [GitHub Issues](https://github.com/hozumiovo/
 
 To run Folio from source, use Node.js 24 and pnpm 11. Run `pnpm install --frozen-lockfile`, then `pnpm dev`.
 
+Folio opens in English by default. Choose **Settings → Language** to switch to Simplified Chinese. Each browser and the desktop app remember their own preference. Existing papers, drafts and notes stay in their original language.
+
 [简体中文使用与开发说明](https://github.com/hozumiovo/folio/blob/main/README.zh-CN.md)
